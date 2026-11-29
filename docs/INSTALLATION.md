@@ -36,7 +36,8 @@ changelog and safety notes first, create a Home Assistant backup and keep the
 coffee maker supervised during the required physical acceptance checks. Disable
 beta versions again if the installation should follow only stable releases.
 
-Before upgrading to 1.3.2-beta.3, include the Recorder database in the backup.
+Before upgrading to 1.3.2-beta.4 from an earlier statistics/filter-scale version,
+include the Recorder database in the backup.
 Beta.2 was withdrawn; beta.3 defers first-time history migration until HA has
 fully started, rather than waiting for Recorder inside bootstrap.
 On verified `DL-striker-cb` models the filter-volume conversion changes from
@@ -45,6 +46,11 @@ archive; the active entity keeps its ID and user preferences and starts a clean
 correctly scaled series. Other histories and model scales are not changed.
 Restoring the pre-upgrade backup is the supported rollback for this migration;
 merely installing beta.1 again would mix scales. See [Statistics](STATISTICS.md).
+
+Beta.4 removes the descale alarm's estimated 90%-usage trigger. An alarm caused
+only by that estimate can turn off after upgrading; this does not indicate a
+completed descale. The machine's maintenance alarm bit remains the sole trigger.
+Percentage sensors and optional experimental d580 diagnostics are unchanged.
 
 ## Manual installation
 

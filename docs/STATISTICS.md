@@ -35,6 +35,14 @@ shows the numeric `descale_status` code without guessing its meaning and has no
 statistics state class. New service entities appear only when valid fields are
 available during integration setup; reload after the cloud first supplies them.
 
+The **Descale** maintenance binary sensor reports only bit 2 of the machine's
+stable maintenance alarm snapshot. The d512 usage percentage is retained as a
+diagnostic attribute, but no percentage threshold activates the alarm. Missing
+machine alarm data remains unknown/unavailable, even when usage is high. This
+beta.4 change can clear a previous percentage-only alarm without a descale cycle.
+The integration diagnostics download does not include d580 property values;
+record the two optional entity states separately when comparing a natural cycle.
+
 ### First-time learning versus recurring synchronization
 
 If no validated device-specific frame has been learned, an Eletta cloud-session
@@ -99,6 +107,12 @@ dokončí ze stejného záznamu; nevytváří se druhý archiv ani další přep
   Druhý zobrazuje pouze číselný kód bez odhadovaného slovního významu a nemá
   dlouhodobé statistiky. Chybějící nebo neplatná data se nemění na nulu.
   Dosavadní **Do odvápnění zbývá** zůstává beze změny.
+- Binary senzor **Odvápnění** hlásí pouze bit 2 stabilního alarmového snímku
+  kávovaru. Využití d512 zůstává diagnostickým atributem; žádný procentní práh
+  alarm nezapíná. Chybějící alarmová data zůstávají neznámá/nedostupná i při
+  vysokém využití. Po přechodu na beta.4 může zhasnout dřívější procentní odhad
+  alarmu i bez odvápňovacího cyklu. Export diagnostiky integrace neobsahuje hodnoty
+  d580; pro srovnání přirozeného cyklu zaznamenejte stavy obou volitelných entit.
 - Při chybějícím naučeném podpisu se zobrazí srozumitelné upozornění v Opravách.
   Při běžícím HA jednou použijte Coffee Link k zapnutí kávovaru nebo bezpečné
   přípravě nápoje pod dohledem a pak aplikaci zavřete. Podpis zůstává uložený

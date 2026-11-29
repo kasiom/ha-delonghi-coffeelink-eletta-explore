@@ -6,6 +6,19 @@ All notable user-visible changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.3.2-beta.4] - 2026-11-29
+
+### Fixed
+
+- Report the machine's maintenance alarm bit alone for the descale binary sensor.
+  Remove the synthetic 90%-usage trigger; keep usage as a diagnostic attribute
+  and leave the sensor unknown/unavailable when machine alarm data is missing.
+  Preserve the existing stable-monitor handling, entity identity and percentage sensors.
+- An estimated descale alarm may turn off after upgrading while usage is still
+  90% or higher. This is the removal of an estimate, not evidence of a completed
+  descale. The optional d580 diagnostics remain experimental; their numeric
+  codes are not assigned unverified meanings.
+
 ## [1.3.2-beta.3] - 2026-11-03
 
 ### Fixed

@@ -519,7 +519,7 @@ def test_binary_sensor_platform_uses_stable_maintenance_snapshot():
     assert water.is_on is True
     assert water.extra_state_attributes["water_tank_present"] is False
     assert waste.is_on is True
-    assert descale.is_on is True
+    assert descale.is_on is False
     assert filter_sensor.is_on is True
 
 
@@ -901,7 +901,8 @@ def test_binary_sensor_normal_and_alarm_variants():
     assert descale.is_on is False
     assert descale.extra_state_attributes["decalc_percentage"] == 89
     coordinator.data = {"d512_percentage_to_deca": {"value": "90"}}
-    assert descale.is_on is True
+    assert descale.is_on is False
+    assert descale.extra_state_attributes == {"descale_alarm": False, "decalc_percentage": 90}
     coordinator.stable_maintenance_monitor = {"alarms": 1 << 2}
     coordinator.data = {"d512_percentage_to_deca": {"value": "invalid"}}
     assert descale.is_on is True
