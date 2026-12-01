@@ -14,6 +14,14 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 2
+    # Helper releases select the HA runtime; coordinate version bumps with the CI matrix.
+    # Ignore routine version updates only, not security updates.
+    ignore:
+      - dependency-name: pytest-homeassistant-custom-component
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       test-dependencies:
         patterns:
