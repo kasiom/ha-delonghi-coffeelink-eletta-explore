@@ -99,3 +99,27 @@ def test_runtime_matrix_preserves_minimum_and_current_home_assistant() -> None:
     for item in environments:
         assert (ROOT / item["requirements"]).is_file()
         assert item["type_check"] is (item["ha_version"] != minimum)
+
+
+def test_home_assistant_helpers_remain_pinned_to_the_runtime_matrix() -> None:
+    """Keep routine dependency updates from replacing the minimum HA runtime."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8"))
+    environments = workflow["jobs"]["home-assistant-runtime"]["strategy"]["matrix"]["include"]
+    helper_versions = {"2026.8.2": "0.13.356", "2026.10.4": "0.13.375"}
+    for environment in environments:
+        requirements = (ROOT / environment["requirements"]).read_text(encoding="utf-8").splitlines()
+        helper_pins = [line for line in requirements if line.startswith("pytest-homeassistant-custom-component==")]
+        assert helper_pins == [f"pytest-homeassistant-custom-component=={helper_versions[environment['ha_version']]}"]
+
+    dependabot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
+    pip_updates = [item for item in dependabot["updates"] if item["package-ecosystem"] == "pip"]
+    assert len(pip_updates) == 1
+    helper_rules = [
+        item for item in pip_updates[0]["ignore"] if item["dependency-name"] == "pytest-homeassistant-custom-component"
+    ]
+    assert len(helper_rules) == 1
+    assert set(helper_rules[0]["update-types"]) == {
+        "version-update:semver-major",
+        "version-update:semver-minor",
+        "version-update:semver-patch",
+    }

@@ -1,2 +1,3 @@
 # Minimum supported HA; typing is checked against the current runtime instead.
-pytest-homeassistant-custom-component==0.13.375
+# This helper installs HA 2026.8.2; update only together with the CI runtime matrix.
+pytest-homeassistant-custom-component==0.13.356
