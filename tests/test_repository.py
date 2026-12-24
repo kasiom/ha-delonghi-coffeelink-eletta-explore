@@ -27,7 +27,7 @@ def test_release_metadata_quality_scale_and_workflows_are_consistent() -> None:
         "&category=integration"
     )
 
-    assert manifest["version"] == "1.3.1"
+    assert manifest["version"] == "1.3.2"
     assert hacs["homeassistant"] == "2026.8.2"
     assert all(hacs_link in document for document in (readme, readme_cs, installation))
     assert "Private acceptance testing" not in readme
@@ -110,6 +110,7 @@ def test_home_assistant_helpers_remain_pinned_to_the_runtime_matrix() -> None:
         requirements = (ROOT / environment["requirements"]).read_text(encoding="utf-8").splitlines()
         helper_pins = [line for line in requirements if line.startswith("pytest-homeassistant-custom-component==")]
         assert helper_pins == [f"pytest-homeassistant-custom-component=={helper_versions[environment['ha_version']]}"]
+        assert "habluetooth==7.1.2" in requirements
 
     dependabot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
     pip_updates = [item for item in dependabot["updates"] if item["package-ecosystem"] == "pip"]

@@ -163,6 +163,11 @@ def test_all_runtime_entity_translation_keys_exist_in_both_languages() -> None:
             "last_command_status",
             "cloud_session_app_id",
             "wifi_signal_strength",
+            "service_descale_progress",
+            "service_descale_status",
+            "service_descale_quantity",
+            "service_descale_threshold",
+            "water_filter_quantity_legacy",
         }
     )
     button_keys = {f"start_{item[1]}" for item in beverages}
@@ -269,6 +274,17 @@ def test_descale_remaining_name_describes_inverted_percentage() -> None:
 
     assert english["entity"]["sensor"]["descale_limit_usage"]["name"] == ("Remaining until descale")
     assert czech["entity"]["sensor"]["descale_limit_usage"]["name"] == ("Do odvápnění zbývá")
+
+
+def test_d580_names_describe_optional_service_diagnostics_not_alarm_or_live_progress() -> None:
+    english = _load(COMPONENT / "translations" / "en.json")["entity"]["sensor"]
+    czech = _load(COMPONENT / "translations" / "cs.json")["entity"]["sensor"]
+    assert english["service_descale_progress"]["name"] == "Descale service ratio (d580)"
+    assert czech["service_descale_progress"]["name"] == "Poměr servisních hodnot (d580)"
+    assert english["service_descale_status"]["name"] == "Descale service code (d580)"
+    assert czech["service_descale_status"]["name"] == "Servisní kód odvápnění (d580)"
+    assert "state" not in english["service_descale_status"]
+    assert "state" not in czech["service_descale_status"]
 
 
 def test_eletta_counter_scopes_are_clear_in_english_and_czech() -> None:

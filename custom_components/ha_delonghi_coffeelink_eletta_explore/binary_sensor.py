@@ -178,7 +178,7 @@ class DelonghiWasteContainerBinarySensor(_Base):
 
 
 class DelonghiDecalcificationBinarySensor(_Base):
-    """Decalcification needed (alarm bit or percentage threshold)."""
+    """Decalcification requested by the machine's maintenance alarm bit."""
 
     def __init__(self, coord: DelonghiCoordinator) -> None:
         super().__init__(coord, "decalcification_needed")
@@ -188,9 +188,8 @@ class DelonghiDecalcificationBinarySensor(_Base):
         monitor = self._monitor()
         if "alarms" not in monitor:
             return None
-        descale_alarm = bool((monitor["alarms"] >> 2) & 1)
-        decalc_percent = _prop_int(self.coordinator.data, _DECALC_PERCENT_PROPERTY)
-        return descale_alarm or (decalc_percent is not None and decalc_percent >= 90)
+        # Usage percentages are diagnostic context, not a machine request.
+        return bool((monitor["alarms"] >> 2) & 1)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

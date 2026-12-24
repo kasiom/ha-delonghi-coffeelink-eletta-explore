@@ -6,13 +6,134 @@ All notable user-visible changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-25
+
+### Fixed
+
+- Allow **Remaining until descale** to become negative: valid non-negative d512
+  usage is displayed as `100 - usage` (101% usage gives -1% remaining). Keep its
+  name, identity and measurement state class; do not relax grounds/filter limits.
+- Keep the beta.4 machine-bit-only descale alarm. Neither d512 nor d580 activates
+  it by percentage, and missing machine alarm data is not reported as off.
+- Back off for one hour after an Ayla DSS subscription rejection (400/403/404),
+  retaining polling fallback and Retry-After handling instead of repeatedly
+  retrying the denied subscription. This is not a claim to fix cloud credentials.
+
+### Changed
+
+- Remove the display-only 100% cap from the experimental d580 service ratio and
+  use neutral English/Czech service-diagnostic labels. Preserve existing entity
+  identities and keep the code numeric rather than assigning unverified enums.
+- Promote the beta statistics fixes, first-learning Repair and model-scoped
+  filter-volume correction with its journalled legacy-history archive. A backup
+  including Recorder remains required when crossing that history boundary.
+
+### Added
+
+- Two opt-in d580 source-integer diagnostics, without assumed physical units or
+  a lifetime-counter interpretation. All four d580 entities are disabled by
+  default for new registrations; existing user choices are preserved.
+- [Observed natural descale cycle and interpretation limits](docs/DESCALING.md):
+  separate the machine request, live process and delayed cloud statistics.
+
+The target-model beta upgrade, learning and automatic statistics paths were
+also confirmed by the issue #15 reporter. This does not establish support for
+every recipe/model or resolve the unknown d734/d740 meanings. No new appliance
+command, additional polling or d580-dependent control is introduced.
+
+Thanks to @danjul89 for the original statistics-request contribution (#16) and
+@diederikm for independent beta feedback (#15).
+
+## [1.3.2-beta.4] - 2026-11-29
+
+### Fixed
+
+- Report the machine's maintenance alarm bit alone for the descale binary sensor.
+  Remove the synthetic 90%-usage trigger; keep usage as a diagnostic attribute
+  and leave the sensor unknown/unavailable when machine alarm data is missing.
+  Preserve the existing stable-monitor handling, entity identity and percentage sensors.
+- An estimated descale alarm may turn off after upgrading while usage is still
+  90% or higher. This is the removal of an estimate, not evidence of a completed
+  descale. The optional d580 diagnostics remain experimental; their numeric
+  codes are not assigned unverified meanings.
+
+## [1.3.2-beta.3] - 2026-11-03
+
+### Fixed
+
+- Do not wait for Recorder jobs while Home Assistant is still bootstrapping.
+  Defer an existing filter-history transition through the normal config-entry
+  retry mechanism until HA is fully running. New entities and completed
+  migrations do not incur this wait. Add a real-HA pre-start regression.
+- Supersede withdrawn beta.2. Its live first installation revealed a startup
+  dependency wait despite the post-start Recorder test passing; HA eventually
+  retried and completed the archive. Beta.3 retains the same corrected values,
+  archive journal, entity IDs/preferences, EN/CS resources and #15 diagnostics.
+
+## [1.3.2-beta.2] - 2026-11-03
+
+Withdrawn after first-install testing exposed a Recorder/bootstrap wait; use
+beta.3 or newer. The tag is retained for auditability, not rewritten.
+
+### Fixed
+
+- Correct d555 filtered-water volume to half-millilitre ticks on the known
+  `DL-striker-cb` profile, based on twelve paired historical intervals. Preserve
+  the independent filter percentage and other models' existing conversion.
+- Preserve old-scale filter history in a hidden, disabled archive using HA's
+  registry rename hooks. Keep the active entity ID and user preferences while
+  starting a clean corrected series, avoiding a false consumption/reset spike.
+  Journal the migration for interruption recovery; require a database-inclusive
+  backup and use backup restoration rather than a simple downgrade to roll back.
+
+### Added
+
+- Explain the missing device-signature prerequisite in an actionable EN/CS
+  Repair, automatically removed after a valid frame is learned. Do not bypass
+  signature checks or claim all cloud counters are stale.
+- Add optional, default-disabled d580 service-threshold progress and numeric
+  descale-status diagnostics only when valid fields exist. Keep missing fields
+  unknown and do not assign speculative units or status meanings.
+- Document every request and limitation from #15 in English and Czech. Do not
+  mislabel d701 as a lifetime all-beverage total or blindly sum d733/d734/d740.
+
+### Validation
+
+- Beta.1 passed a supervised Espresso prepared at the machine display with
+  Coffee Link closed; one automatic statistics request followed ready by eight
+  seconds and the coffee summary increased once. Beta.2 requires its own
+  automated and deployment acceptance; this is not a stable-release promotion.
+
+## [1.3.2-beta.1] - 2026-11-02
+
 ### Fixed
 
 - Match current Home Assistant schema types during strict static checking while
   retaining the compatible runtime validation import used by older HA releases.
   Resolve the binary-sensor device-class type from its current defining module
   while retaining the public runtime import available in both HA generations.
-  No entity names, translations, protocol frames or cloud-session behavior change.
+  These typing adjustments do not alter entities or protocol behavior.
+
+- Send Coffee Link's `0xe8 0xf0` statistics request instead of the `03 02`
+  session refresh when synchronizing statistics. On Eletta Explore the `03 02`
+  frame only republished `d302`, so beverage counters stayed frozen until the
+  official app was opened or the appliance reconnected to Wi-Fi. Thanks to
+  @danjul89 for the frame and live observations in #16. Response latency remains
+  firmware-dependent; physical acceptance of the combined candidate is pending.
+- Verify statistics within one 45-second deadline instead of treating the first
+  event or a ten-second timeout as sufficient evidence. Exclude settings and
+  software-version properties from the counter snapshot. Keep no-publication
+  results unverified, accept later DSS updates normally and distinguish observed
+  snapshot changes from guaranteed freshness of every individual counter.
+- Serialize statistics requests without holding the appliance-command lock
+  throughout verification; a concurrent request cannot overwrite active results.
+
+### Added
+
+- Request a statistics snapshot when a beverage prepared at the machine finishes
+  (an accepted live DSS monitor returns from preparing to ready). Diagnostics
+  report this as `beverage_finished`. The periodic request remains the fallback
+  when no completion transition is observed.
 
 ### Development
 
@@ -20,6 +141,19 @@ All notable user-visible changes are documented here. The project follows
   target HA 2026.10.4 independently on Ubuntu. Add real-runtime regression
   coverage for configuration and service schemas, and keep strict mypy enabled
   against the current target without suppressing the newly detected errors.
+- Prepare prerelease 1.3.2-beta.1 for supervised statistics acceptance. Add
+  protocol, delayed-update, concurrency and real-HA Eletta regressions,
+  and align current English/Czech documentation without changing entity names
+  or translation keys.
+
+### Validation and release boundary
+
+- Pass 464 isolated tests at 100% line and branch coverage, five real-HA tests
+  on each of Home Assistant 2026.8.2 and 2026.10.4, strict mypy, Ruff, HACS and
+  hassfest. Release metadata is verified again on the exact tagged candidate.
+- This is an opt-in prerelease from a release branch; main and the latest stable
+  release remain unchanged. No beverage preparation is started by installing it.
+  Physical acceptance of the new statistics path is still pending.
 
 ## [1.3.1] - 2026-09-30
 
@@ -541,7 +675,8 @@ All notable user-visible changes are documented here. The project follows
 - Initial standalone version derived from substantially modified MIT-licensed
   Coffee Link integration work.
 
-[Unreleased]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.2.1...v1.3.0
 [1.3.0-beta.6]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.2.1...v1.3.0-beta.6

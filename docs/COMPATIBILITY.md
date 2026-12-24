@@ -11,6 +11,28 @@ checks do not change appliance protocol behavior or broaden model support.
 
 ## Support matrix
 
+Stable 1.3.2 incorporates PR #16's
+Coffee Link `0xe8 0xf0` request, a single 45-second verification deadline and
+serialized statistics requests. Its live-monitor completion trigger depends on
+observing an accepted DSS transition; hourly refresh remains the fallback.
+The byte layout matches Coffee Link 4.9.6 and automated tests cover both HA
+targets. Beta.1 completed a supervised panel-prepared Espresso test with Coffee
+Link closed: the black-coffee summary advanced once and the automatic request
+followed the ready transition by eight seconds. Beta.2 adds the model-scoped
+filter-volume correction, an archived old-scale history, optional service
+diagnostics and the initial-learning repair described in [Statistics](STATISTICS.md).
+Beta.2 was withdrawn after its first live installation exposed a Recorder
+startup-order wait. The archive and corrected values completed after a retry;
+beta.3 adds an explicit pre-start deferral and regression for that scenario.
+Beta.4 removes the estimated 90%-usage trigger from the descale binary sensor;
+it uses the existing stable maintenance alarm bit only. A naturally requested
+cycle on 24 December confirmed an active request before the cycle, `descaling`
+during it, and cleared alarm, reset d512 and an increased completed count after
+publication. Version 1.3.2 accepts overdue usage in the remaining-percentage
+sensor. See [Descaling](DESCALING.md) for evidence and timing limits.
+The d580 diagnostics remain experimental and optional. This does not broaden
+model support or replace the earlier physical command-acceptance evidence.
+
 | Model/profile | Cloud channel | Status |
 |---|---|---|
 | Eletta Explore ECAM450.65.G (`DL-striker-cb`) | EU Coffee Link/Ayla | Confirmed development and live-test target |

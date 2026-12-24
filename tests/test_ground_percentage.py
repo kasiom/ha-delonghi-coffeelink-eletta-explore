@@ -1,4 +1,4 @@
-"""Tests for the De'Longhi grounds-container percentage parser."""
+"""Tests for bounded percentages and signed remaining descale percentages."""
 
 from __future__ import annotations
 
@@ -49,10 +49,22 @@ def test_parse_percentage_value(value, expected):
         (0, 100),
         (21, 79),
         (90, 10),
+        (99, 1),
         (100, 0),
+        (101, -1),
+        ("101", -1),
+        (" 110 ", -10),
+        (200, -100),
+        (255, -155),
         (-1, None),
-        (101, None),
+        ("-1", None),
         (True, None),
+        (False, None),
+        (None, None),
+        ("", None),
+        ("not-a-percentage", None),
+        (101.5, None),
+        ("101.5", None),
     ],
 )
 def test_parse_remaining_percentage(consumed, remaining):

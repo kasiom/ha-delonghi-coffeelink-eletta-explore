@@ -176,6 +176,7 @@ def _install_homeassistant_stubs() -> None:
 
     class IssueSeverity:
         ERROR = "error"
+        WARNING = "warning"
 
     class ConfigFlow:
         def __init_subclass__(cls, **kwargs):
@@ -221,6 +222,7 @@ def _install_homeassistant_stubs() -> None:
         return types.SimpleNamespace(version="0.3.16")
 
     core.HomeAssistant = object
+    core.CoreState = types.SimpleNamespace(running="running")
     core.ServiceCall = object
     config_entries.ConfigEntry = ConfigEntry
     config_entries.ConfigEntryState = ConfigEntryState
@@ -517,7 +519,7 @@ def test_binary_sensor_platform_uses_stable_maintenance_snapshot():
     assert water.is_on is True
     assert water.extra_state_attributes["water_tank_present"] is False
     assert waste.is_on is True
-    assert descale.is_on is True
+    assert descale.is_on is False
     assert filter_sensor.is_on is True
 
 
@@ -697,9 +699,12 @@ def test_unknown_model_does_not_guess_legacy_counter_semantics(monkeypatch):
     ("key", "raw", "expected"),
     [
         ("water_total_quantity", "1234", 0.617),
-        ("water_filter_quantity", "2500", 2.5),
+        ("water_filter_quantity", "2500", 1.25),
         ("water_hardness", "2", 3),
         ("descale_limit_usage", "21", 79),
+        ("descale_limit_usage", "100", 0),
+        ("descale_limit_usage", "101", -1),
+        ("descale_limit_usage", "110", -10),
         ("grounds_container_fill", "42", 42),
         ("filter_usage", "31", 31),
         ("total_beverages", '{"a": 2, "b": 3}', 5),
@@ -710,6 +715,31 @@ def test_counter_sensor_uses_parser_selected_by_entity_key(key, raw, expected):
     coordinator.data = {"property": {"value": raw}}
     sensor = sensor_module.DelonghiCounterSensor(coordinator, "property", key, "mdi:counter")
     assert sensor.native_value == expected
+
+
+def test_descale_remaining_preserves_entity_identity_metadata_and_source_value():
+    coordinator, _client = _coordinator("DL-striker-cb")
+    coordinator.data = {"d512_percentage_to_deca": {"value": 101}}
+    sensor = sensor_module.DelonghiCounterSensor(
+        coordinator, "d512_percentage_to_deca", "descale_limit_usage", "mdi:water-percent"
+    )
+
+    assert sensor.native_value == -1
+    assert sensor._attr_unique_id.endswith("_descale_limit_usage")
+    assert sensor._attr_translation_key == "descale_limit_usage"
+    assert sensor._attr_native_unit_of_measurement == "%"
+    assert sensor._attr_state_class == "measurement"
+    assert coordinator.data["d512_percentage_to_deca"]["value"] == 101
+
+
+@pytest.mark.parametrize("key", ["grounds_container_fill", "filter_usage"])
+@pytest.mark.parametrize("raw", [-1, 101, 110])
+def test_other_percentage_sensors_keep_their_zero_to_hundred_validation(key, raw):
+    coordinator, _client = _coordinator("DL-striker-cb")
+    coordinator.data = {"property": {"value": raw}}
+    sensor = sensor_module.DelonghiCounterSensor(coordinator, "property", key, "mdi:percent")
+
+    assert sensor.native_value is None
 
 
 @pytest.mark.parametrize(
@@ -899,7 +929,8 @@ def test_binary_sensor_normal_and_alarm_variants():
     assert descale.is_on is False
     assert descale.extra_state_attributes["decalc_percentage"] == 89
     coordinator.data = {"d512_percentage_to_deca": {"value": "90"}}
-    assert descale.is_on is True
+    assert descale.is_on is False
+    assert descale.extra_state_attributes == {"descale_alarm": False, "decalc_percentage": 90}
     coordinator.stable_maintenance_monitor = {"alarms": 1 << 2}
     coordinator.data = {"d512_percentage_to_deca": {"value": "invalid"}}
     assert descale.is_on is True
@@ -1801,6 +1832,7 @@ class _LifecycleConfigEntries:
 
 def _lifecycle_hass(*, unload_ok=True):
     return types.SimpleNamespace(
+        config=types.SimpleNamespace(components=set()),
         entity_registry=_LifecycleRegistry(),
         device_registry=_LifecycleDeviceRegistry(),
         config_entries=_LifecycleConfigEntries(unload_ok=unload_ok),

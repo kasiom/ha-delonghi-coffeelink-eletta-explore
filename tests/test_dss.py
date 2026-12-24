@@ -354,10 +354,11 @@ def test_supervisor_creates_fresh_subscription_after_stream_loss(monkeypatch):
 
 
 @pytest.mark.parametrize("retry_after", [120, 120.5, 1, 0, -1, None, "invalid"])
-def test_supervisor_respects_retry_after_without_shortening_backoff(monkeypatch, retry_after):
+@pytest.mark.parametrize("http_status", [429, 400, 403, 404])
+def test_supervisor_respects_retry_after_without_shortening_backoff(monkeypatch, retry_after, http_status):
     async def scenario():
         manager = dss.AylaDssManager(object(), FakeEntry(), FakeClient(), [FakeCoordinator()])
-        error = dss.CloudError("private details", http_status=429)
+        error = dss.CloudError("private details", http_status=http_status)
         error.retry_after = retry_after
         manager._client.async_create_dss_subscription = AsyncMock(side_effect=error)
         delays = []
@@ -370,6 +371,8 @@ def test_supervisor_respects_retry_after_without_shortening_backoff(monkeypatch,
         monkeypatch.setattr(dss.random, "uniform", lambda _start, _end: 0)
         await manager._async_run()
         expected = float(const.DSS_RECONNECT_MIN_DELAY)
+        if http_status in {400, 403, 404}:
+            expected = max(expected, float(const.DSS_SUBSCRIPTION_REJECTED_RETRY_INTERVAL))
         if isinstance(retry_after, (int, float)) and retry_after > 0:
             expected = max(expected, retry_after)
         assert delays == [expected]

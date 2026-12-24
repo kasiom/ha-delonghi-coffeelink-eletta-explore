@@ -1,8 +1,53 @@
 # Technical audit
 
-Audit date: 2026-09-30
+Audit updated: 2026-12-25
 
-Audited release: 1.3.1 stable
+Release target: stable 1.3.2. The historical audit sections below retain their
+original version-specific acceptance evidence rather than claiming new tests of
+unchanged physical command paths.
+
+## 1.3.2 close-out
+
+- Statistics request and safe verification from #16, filter-history migration
+  and learning Repair from #18 are carried forward with their beta regressions.
+- The #15 reporter confirmed upgrade, first learning and automatic updates on a
+  second ECAM450.65.G with Coffee Link closed. No all-beverage lifetime total or
+  unverified d734/d740 unit was invented.
+- A naturally requested descale cycle is summarized in [Descaling](DESCALING.md).
+  The remaining percentage accepts values below zero; the alarm still follows
+  only the machine bit. Optional d580 diagnostics do not control normal operation.
+- No additional appliance command or d580 polling is introduced. Existing
+  identity, preferences and archived filter history remain preserved.
+
+Beta.2 was withdrawn after live first-install testing found a Recorder/bootstrap
+dependency wait. Its journal resumed and the archive completed, but beta.3 now
+defers that first transition through normal HA setup retry until fully running.
+The real-HA archive regression explicitly tests the pre-start condition as well
+as the post-start archive; new/already-migrated entities avoid this delay.
+
+## Current statistics audit
+
+Issue #15 is evaluated property by property in [Statistics](STATISTICS.md).
+`d701_tot_bev_b` is not a lifetime total of every beverage on the verified
+Eletta: Coffee Link assembles black-coffee statistics from this value and the
+selected iced-coffee counters. Mug and recipe aggregates must not be blindly
+added to overlapping summaries. Service progress is optional, validated and
+disabled by default; raw status codes are not assigned speculative meanings.
+
+Beta.1 passed one panel-prepared Espresso test without Coffee Link open or a
+manual refresh. The next statistics request started eight seconds after ready
+and a fresh counter arrived about thirty seconds after ready. This verifies
+that path on the target Eletta, not every recipe, firmware or model.
+
+Twelve paired historical intervals on ECAM450.65.G consistently showed twice
+the filtered-water increase compared with the independently verified total-water
+scale, within display rounding. Beta.2 therefore applies `/2000` to d555 only on
+the known `DL-striker-cb` profile; it preserves other models' previous conversion
+and the independent d513 filter percentage. The archive migration uses HA's
+entity-registry rename hooks rather than direct SQL or partial statistics
+rewrites that could let old raw states regenerate false consumption.
+
+## Earlier release audit history
 
 ## Verdict
 
@@ -322,7 +367,7 @@ prepared.
    removed after repository recreation. Published source and fixtures contain
    no known account/device identifiers or captured real command frames.
 
-## Publication status
+## Historical publication status (through 1.3.1)
 
 Completed:
 

@@ -1,3 +1,5 @@
 mypy==2.4.1
 # This helper installs HA 2026.10.4; update only together with the CI runtime matrix.
 pytest-homeassistant-custom-component==0.13.375
+# HA helpers patch recover_adapter, removed in newer habluetooth releases.
+habluetooth==7.1.2
