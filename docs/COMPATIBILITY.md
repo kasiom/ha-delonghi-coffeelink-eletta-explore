@@ -11,7 +11,7 @@ checks do not change appliance protocol behavior or broaden model support.
 
 ## Support matrix
 
-The prerelease statistics candidate 1.3.2-beta.4 incorporates PR #16's
+Stable 1.3.2 incorporates PR #16's
 Coffee Link `0xe8 0xf0` request, a single 45-second verification deadline and
 serialized statistics requests. Its live-monitor completion trigger depends on
 observing an accepted DSS transition; hourly refresh remains the fallback.
@@ -25,10 +25,13 @@ Beta.2 was withdrawn after its first live installation exposed a Recorder
 startup-order wait. The archive and corrected values completed after a retry;
 beta.3 adds an explicit pre-start deferral and regression for that scenario.
 Beta.4 removes the estimated 90%-usage trigger from the descale binary sensor;
-it uses the existing stable maintenance alarm bit only. A natural machine prompt
-and before/during/after cycle comparison remain pending physical validation.
-The d580 diagnostics remain experimental. This does not broaden model support or
-replace the published 1.3.1 release's acceptance evidence.
+it uses the existing stable maintenance alarm bit only. A naturally requested
+cycle on 24 December confirmed an active request before the cycle, `descaling`
+during it, and cleared alarm, reset d512 and an increased completed count after
+publication. Version 1.3.2 accepts overdue usage in the remaining-percentage
+sensor. See [Descaling](DESCALING.md) for evidence and timing limits.
+The d580 diagnostics remain experimental and optional. This does not broaden
+model support or replace the earlier physical command-acceptance evidence.
 
 | Model/profile | Cloud channel | Status |
 |---|---|---|

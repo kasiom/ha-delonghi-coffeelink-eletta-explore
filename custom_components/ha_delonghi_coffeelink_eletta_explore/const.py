@@ -50,6 +50,7 @@ DSS_SUBSCRIPTION_TYPES = "datapoint,datapointack"
 DSS_STREAM_IDLE_TIMEOUT = 75  # official heartbeat interval is 30 seconds
 DSS_RECONNECT_MIN_DELAY = 3
 DSS_RECONNECT_MAX_DELAY = 60
+DSS_SUBSCRIPTION_REJECTED_RETRY_INTERVAL = 3600
 # Coffee Link 4.9.6 bundles AylaProperty.DEFAULT_ACK_WAIT_TIME = 10. Keep the
 # same acknowledgement window before falling back to cloud-state inference.
 DSS_ACK_GRACE_PERIOD = 10

@@ -36,7 +36,7 @@ changelog and safety notes first, create a Home Assistant backup and keep the
 coffee maker supervised during the required physical acceptance checks. Disable
 beta versions again if the installation should follow only stable releases.
 
-Before upgrading to 1.3.2-beta.4 from an earlier statistics/filter-scale version,
+Before upgrading to 1.3.2 from an earlier statistics/filter-scale version,
 include the Recorder database in the backup.
 Beta.2 was withdrawn; beta.3 defers first-time history migration until HA has
 fully started, rather than waiting for Recorder inside bootstrap.
@@ -50,7 +50,12 @@ merely installing beta.1 again would mix scales. See [Statistics](STATISTICS.md)
 Beta.4 removes the descale alarm's estimated 90%-usage trigger. An alarm caused
 only by that estimate can turn off after upgrading; this does not indicate a
 completed descale. The machine's maintenance alarm bit remains the sole trigger.
-Percentage sensors and optional experimental d580 diagnostics are unchanged.
+Version 1.3.2 also allows negative **Remaining until descale** values when usage
+exceeds 100%, without changing that alarm. The optional d580 service diagnostics
+are disabled by default for new entities and do not control the alarm or appliance.
+Their ratio is no longer capped at 100%; two unitless source integers are also
+available. Existing identities, custom names and enabled/disabled choices stay
+unchanged. See [Descaling](DESCALING.md) for interpretation limits.
 
 ## Manual installation
 

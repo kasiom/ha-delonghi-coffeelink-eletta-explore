@@ -6,7 +6,7 @@ import pytest
 from test_reliability import _coordinator, binary_sensor_module
 
 
-@pytest.mark.parametrize("percentage", [0, 89, 90, 99, 100, None, "invalid", 90.5, True])
+@pytest.mark.parametrize("percentage", [0, 89, 90, 99, 100, 101, 110, None, "invalid", 90.5, True])
 @pytest.mark.parametrize(
     "alarms,expected",
     [(0, False), (1 << 2, True), (1 << 1, False), (1 << 3, False), ((1 << 2) | (1 << 3), True)],
@@ -33,7 +33,7 @@ def test_descale_alarm_does_not_require_usage_property(alarms, expected):
     assert sensor.extra_state_attributes == {"descale_alarm": expected}
 
 
-@pytest.mark.parametrize("percentage", [90, 100])
+@pytest.mark.parametrize("percentage", [90, 100, 101, 110])
 def test_descale_alarm_clears_without_percentage_reset(percentage):
     coordinator, _client = _coordinator("DL-striker-cb")
     coordinator.stable_maintenance_monitor = {"alarms": 1 << 2}
@@ -47,7 +47,7 @@ def test_descale_alarm_clears_without_percentage_reset(percentage):
 
 
 @pytest.mark.parametrize("monitor", [None, {}, {"status": 7}])
-@pytest.mark.parametrize("percentage", [90, 100])
+@pytest.mark.parametrize("percentage", [90, 100, 101, 110])
 def test_descale_alarm_is_unknown_without_machine_alarm_data(monitor, percentage):
     coordinator, _client = _coordinator("DL-striker-cb")
     coordinator.stable_maintenance_monitor = monitor

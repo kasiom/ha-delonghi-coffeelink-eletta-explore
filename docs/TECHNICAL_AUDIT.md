@@ -1,8 +1,23 @@
 # Technical audit
 
-Audit date: 2026-11-03
+Audit updated: 2026-12-25
 
-Audited candidate: 1.3.2-beta.3; latest stable remains 1.3.1
+Release target: stable 1.3.2. The historical audit sections below retain their
+original version-specific acceptance evidence rather than claiming new tests of
+unchanged physical command paths.
+
+## 1.3.2 close-out
+
+- Statistics request and safe verification from #16, filter-history migration
+  and learning Repair from #18 are carried forward with their beta regressions.
+- The #15 reporter confirmed upgrade, first learning and automatic updates on a
+  second ECAM450.65.G with Coffee Link closed. No all-beverage lifetime total or
+  unverified d734/d740 unit was invented.
+- A naturally requested descale cycle is summarized in [Descaling](DESCALING.md).
+  The remaining percentage accepts values below zero; the alarm still follows
+  only the machine bit. Optional d580 diagnostics do not control normal operation.
+- No additional appliance command or d580 polling is introduced. Existing
+  identity, preferences and archived filter history remain preserved.
 
 Beta.2 was withdrawn after live first-install testing found a Recorder/bootstrap
 dependency wait. Its journal resumed and the archive completed, but beta.3 now
@@ -352,7 +367,7 @@ prepared.
    removed after repository recreation. Published source and fixtures contain
    no known account/device identifiers or captured real command frames.
 
-## Publication status
+## Historical publication status (through 1.3.1)
 
 Completed:
 

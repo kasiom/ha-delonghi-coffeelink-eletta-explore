@@ -13,7 +13,7 @@ beta.2 transition; no second archive or rescaling is performed.
 | Requested property | Handling |
 |---|---|
 | `d701_tot_bev_b` as a lifetime beverage total | Not accepted under that name. On the verified Eletta it contributes to the black-coffee summary, not every beverage. |
-| `d580_service_parameters` | Add optional **Descale threshold usage** and **Descale status code** when their fields can be parsed. Both are diagnostics, disabled by default. |
+| `d580_service_parameters` | Optional ratio, numeric status, raw service value and raw service threshold. All four are diagnostics, disabled by default. |
 | `d733_tot_bev_counters` | Already used for selected official black/iced-milk summaries. Do not sum the whole object: recipe groups can overlap. |
 | `d734_tot_bev_usage`, `d740_water_qty_bev` | No new sensor until field meaning, units and non-overlap are verified. They are not universal lifetime totals. |
 | Initial old cloud snapshot and missing signature | Show an actionable Repair explaining first-time learning; retain the signature safety guard. |
@@ -25,8 +25,9 @@ is assembled from the hot and cold mug counters. Do not add all visible recipe,
 mug and group counters to invent a lifetime total. Legacy Soul properties have
 different names and meanings; a shared numeric prefix is not a shared contract.
 
-The optional d580 progress is
-`last_4_water_calc_qty / last_4_calc_threshold * 100`, capped at 100%. Both fields
+The optional **Descale service ratio (d580)** is
+`last_4_water_calc_qty / last_4_calc_threshold * 100`, rounded to an integer
+without a 100% cap since 1.3.2. Both fields
 must be present, non-negative integers and the threshold must be greater than
 zero. Missing, malformed, boolean and fractional fields remain unknown, not
 zero. It is a service-threshold ratio, **not litres** and not a replacement for
@@ -34,6 +35,11 @@ zero. It is a service-threshold ratio, **not litres** and not a replacement for
 shows the numeric `descale_status` code without guessing its meaning and has no
 statistics state class. New service entities appear only when valid fields are
 available during integration setup; reload after the cloud first supplies them.
+The two source sensors expose these fields independently, without a unit and
+with measurement state class, not total-increasing. A valid zero threshold is
+visible as zero while the ratio remains unknown. Meanings and units are not
+inferred from the field names. Older capped history cannot reconstruct values
+above 100%; a newly visible higher ratio is not by itself a new machine alarm.
 
 The **Descale** maintenance binary sensor reports only bit 2 of the machine's
 stable maintenance alarm snapshot. The d512 usage percentage is retained as a
@@ -41,7 +47,7 @@ diagnostic attribute, but no percentage threshold activates the alarm. Missing
 machine alarm data remains unknown/unavailable, even when usage is high. This
 beta.4 change can clear a previous percentage-only alarm without a descale cycle.
 The integration diagnostics download does not include d580 property values;
-record the two optional entity states separately when comparing a natural cycle.
+record the four optional entity states separately when comparing a natural cycle.
 
 ### First-time learning versus recurring synchronization
 
@@ -83,8 +89,20 @@ The migration journals its intended move before renaming and resumes safely if
 interrupted. It refuses an archive-ID collision or incomplete Recorder rename
 instead of publishing corrected values into the old series. To roll back the
 scale transition, restore the pre-upgrade backup rather than only downgrading
-the integration. Beta.2 is not a stable-release promotion or a universal model
-compatibility claim.
+the integration. Version 1.3.2 includes the beta corrections; this is not a
+universal model compatibility claim.
+
+### Descale interval and observed cycle
+
+**Remaining until descale** is `100 - d512 usage`, including negative results
+since 1.3.2. For example, -1% means usage exceeded the reference by one percentage
+point, not a negative physical time or volume. Invalid or negative source usage
+remains unknown; the bounded grounds/filter percentage parsers are unchanged.
+The name and identity are preserved. This estimate never controls the alarm.
+
+The completed natural cycle and remaining interpretation limits are documented
+in [Descaling](DESCALING.md). d580 remains optional troubleshooting data, not a
+prerequisite for normal operation or a reason for continuous external monitoring.
 
 ## Česky
 
@@ -101,18 +119,29 @@ dokončí ze stejného záznamu; nevytváří se druhý archiv ani další přep
 - d733 se již používá ve vybraných souhrnech. d734 a d740 nemají automaticky
   stejný význam na všech modelech; bez ověřené definice je nesčítáme ani jim
   nepřiřazujeme odhadnuté jednotky.
-- Z platných polí d580 mohou vzniknout dva volitelné diagnostické senzory:
-  **Využití limitu odvápnění** a **Kód stavu odvápnění**. Po instalaci jsou
+- Z platných polí d580 mohou vzniknout čtyři volitelné diagnostické senzory:
+  **Poměr servisních hodnot (d580)** a **Servisní kód odvápnění (d580)**. Po instalaci jsou
   deaktivované. První je poměr servisní hodnoty a limitu, nikoli litry vody.
   Druhý zobrazuje pouze číselný kód bez odhadovaného slovního významu a nemá
   dlouhodobé statistiky. Chybějící nebo neplatná data se nemění na nulu.
-  Dosavadní **Do odvápnění zbývá** zůstává beze změny.
+- Verze 1.3.2 odstraňuje strop 100 % u poměru d580.
+  Doplňuje **Servisní hodnotu odvápnění (d580)** (`last_4_water_calc_qty`)
+  a **Servisní limit odvápnění (d580)** (`last_4_calc_threshold`). Zobrazují
+  původní celá čísla bez odhadovaných jednotek a ukládají měření, nikoli
+  celoživotní součet. Nulový limit zůstává viditelný, poměr je při něm neznámý.
+  Starší zastropovanou historii nelze zpětně dopočítat. Vyšší nově viditelný
+  poměr není důkaz nově aktivovaného alarmu a neztotožňuje se s d512.
+- **Do odvápnění zbývá** od verze 1.3.2 počítá `100 − d512` i nad 100 % využití.
+  Výsledek −1 % znamená překročení referenční hranice o jeden procentní bod,
+  nikoli záporný čas nebo objem. Neplatný či záporný vstup zůstává neznámý.
+  Název a identita se nemění; ostatní procentní senzory stále ověřují rozsah 0–100.
+  Tento výpočet alarm neovládá.
 - Binary senzor **Odvápnění** hlásí pouze bit 2 stabilního alarmového snímku
   kávovaru. Využití d512 zůstává diagnostickým atributem; žádný procentní práh
   alarm nezapíná. Chybějící alarmová data zůstávají neznámá/nedostupná i při
   vysokém využití. Po přechodu na beta.4 může zhasnout dřívější procentní odhad
   alarmu i bez odvápňovacího cyklu. Export diagnostiky integrace neobsahuje hodnoty
-  d580; pro srovnání přirozeného cyklu zaznamenejte stavy obou volitelných entit.
+  d580; pro srovnání přirozeného cyklu zaznamenejte stavy všech čtyř volitelných entit.
 - Při chybějícím naučeném podpisu se zobrazí srozumitelné upozornění v Opravách.
   Při běžícím HA jednou použijte Coffee Link k zapnutí kávovaru nebo bezpečné
   přípravě nápoje pod dohledem a pak aplikaci zavřete. Podpis zůstává uložený
@@ -136,6 +165,9 @@ doklad; není vydáván za opravenou spotřebu. Platí běžná retenční pravi
 Tím zabráníme tomu, aby HA pokles po opravě přepočtu považoval za výměnu filtru
 a přičetl falešnou spotřebu. Přechod lze bezpečně opakovat po přerušení. Návrat
 na starý přepočet vyžaduje obnovu předchozí zálohy, ne jen instalaci starší verze.
-Beta.1 již ověřila automatické načtení statistik po jednom Espressu připraveném
-na displeji se zavřenou Coffee Link. To není potvrzení všech receptů a modelů;
-beta.2 má vlastní navazující ověřování a není zatím stabilním vydáním.
+Automatické načtení statistik se zavřenou Coffee Link potvrdil i autor issue #15
+na druhém ECAM450.65.G. To není potvrzení všech receptů a modelů. Verze 1.3.2
+zahrnuje opravy ověřované v předběžných verzích. Závěry přirozeného odvápnění
+a meze interpretace shrnuje [vyhodnocení cyklu](DESCALING.md#česky).
+d580 zůstává volitelnou diagnostikou pro hledání chyb, nikoli podmínkou běžného
+provozu nebo důvodem k nepřetržitému externímu sledování.

@@ -6,6 +6,44 @@ All notable user-visible changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-25
+
+### Fixed
+
+- Allow **Remaining until descale** to become negative: valid non-negative d512
+  usage is displayed as `100 - usage` (101% usage gives -1% remaining). Keep its
+  name, identity and measurement state class; do not relax grounds/filter limits.
+- Keep the beta.4 machine-bit-only descale alarm. Neither d512 nor d580 activates
+  it by percentage, and missing machine alarm data is not reported as off.
+- Back off for one hour after an Ayla DSS subscription rejection (400/403/404),
+  retaining polling fallback and Retry-After handling instead of repeatedly
+  retrying the denied subscription. This is not a claim to fix cloud credentials.
+
+### Changed
+
+- Remove the display-only 100% cap from the experimental d580 service ratio and
+  use neutral English/Czech service-diagnostic labels. Preserve existing entity
+  identities and keep the code numeric rather than assigning unverified enums.
+- Promote the beta statistics fixes, first-learning Repair and model-scoped
+  filter-volume correction with its journalled legacy-history archive. A backup
+  including Recorder remains required when crossing that history boundary.
+
+### Added
+
+- Two opt-in d580 source-integer diagnostics, without assumed physical units or
+  a lifetime-counter interpretation. All four d580 entities are disabled by
+  default for new registrations; existing user choices are preserved.
+- [Observed natural descale cycle and interpretation limits](docs/DESCALING.md):
+  separate the machine request, live process and delayed cloud statistics.
+
+The target-model beta upgrade, learning and automatic statistics paths were
+also confirmed by the issue #15 reporter. This does not establish support for
+every recipe/model or resolve the unknown d734/d740 meanings. No new appliance
+command, additional polling or d580-dependent control is introduced.
+
+Thanks to @danjul89 for the original statistics-request contribution (#16) and
+@diederikm for independent beta feedback (#15).
+
 ## [1.3.2-beta.4] - 2026-11-29
 
 ### Fixed
@@ -637,7 +675,8 @@ beta.3 or newer. The tag is retained for auditability, not rewritten.
 - Initial standalone version derived from substantially modified MIT-licensed
   Coffee Link integration work.
 
-[Unreleased]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.2.1...v1.3.0
 [1.3.0-beta.6]: https://github.com/kasiom/ha-delonghi-coffeelink-eletta-explore/compare/v1.2.1...v1.3.0-beta.6

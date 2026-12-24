@@ -42,7 +42,9 @@ def test_filter_scale_is_model_specific(oem, divisor):
     "value,expected",
     [
         ('{"last_4_water_calc_qty":25,"last_4_calc_threshold":100}', 25),
-        ({"last_4_water_calc_qty": "200", "last_4_calc_threshold": "100"}, 100),
+        ({"last_4_water_calc_qty": "200", "last_4_calc_threshold": "100"}, 200),
+        ({"last_4_water_calc_qty": 101, "last_4_calc_threshold": 100}, 101),
+        ({"last_4_water_calc_qty": 3, "last_4_calc_threshold": 2}, 150),
         ('{"last_4_water_calc_qty":0,"last_4_calc_threshold":100}', 0),
         ('{"last_4_water_calc_qty":25,"last_4_calc_threshold":0}', None),
         ('{"last_4_water_calc_qty":25}', None),
@@ -80,6 +82,8 @@ def test_service_sensors_are_validated_opt_in_diagnostics():
     assert {key: item.native_value for key, item in service.items()} == {
         "service_descale_progress": 25,
         "service_descale_status": 7,
+        "service_descale_quantity": 25,
+        "service_descale_threshold": 100,
     }
     assert all(
         item._attr_entity_category == "diagnostic" and item._attr_entity_registry_enabled_default is False
@@ -87,8 +91,57 @@ def test_service_sensors_are_validated_opt_in_diagnostics():
     )
     assert service["service_descale_status"]._attr_state_class is None
     assert service["service_descale_progress"]._attr_native_unit_of_measurement == "%"
+    for key, field in [
+        ("service_descale_quantity", "last_4_water_calc_qty"),
+        ("service_descale_threshold", "last_4_calc_threshold"),
+    ]:
+        assert service[key]._attr_state_class == "measurement"
+        assert service[key]._attr_native_unit_of_measurement is None
+        assert service[key].extra_state_attributes == {"source_property": "d580_service_parameters", "source_field": field}
     coordinator.data = {}
     assert all(item.native_value is None for item in service.values())
+
+
+def test_d580_sources_preserve_changes_even_when_their_ratio_stays_constant():
+    coordinator, _ = _coordinator("DL-striker-cb")
+    progress = sensor_module.DelonghiServiceParameterSensor(coordinator, "service_descale_progress")
+    quantity = sensor_module.DelonghiServiceParameterSensor(coordinator, "service_descale_quantity")
+    threshold = sensor_module.DelonghiServiceParameterSensor(coordinator, "service_descale_threshold")
+    for raw_quantity, raw_threshold, expected in [(100, 50, 200), (200, 100, 200), (0, 100, 0), (25, 0, None)]:
+        coordinator.data = {
+            "d580_service_parameters": {
+                "value": {
+                    "last_4_water_calc_qty": raw_quantity,
+                    "last_4_calc_threshold": raw_threshold,
+                }
+            }
+        }
+        assert progress.native_value == expected
+        assert quantity.native_value == raw_quantity
+        assert threshold.native_value == raw_threshold
+    assert progress.extra_state_attributes == {"source_property": "d580_service_parameters"}
+
+
+@pytest.mark.parametrize(
+    "key,field",
+    [
+        ("service_descale_quantity", "last_4_water_calc_qty"),
+        ("service_descale_threshold", "last_4_calc_threshold"),
+    ],
+)
+@pytest.mark.parametrize("raw,expected", [(0, 0), ("101", 101), (None, None), (True, None), (-1, None), (1.5, None)])
+def test_d580_source_sensors_validate_independently(key, field, raw, expected):
+    coordinator, _ = _coordinator("DL-striker-cb")
+    coordinator.data = {"d580_service_parameters": {"value": {field: raw, "descale_status": 7}}}
+    entity = sensor_module.DelonghiServiceParameterSensor(coordinator, key)
+    assert entity.native_value == expected
+
+
+def test_descale_remaining_accepts_overdue_usage_without_relaxing_other_percentages():
+    assert counters.parse_remaining_percentage(99) == 1
+    assert counters.parse_remaining_percentage(100) == 0
+    assert counters.parse_remaining_percentage(101) == -1
+    assert counters.parse_percentage_value(101) is None
 
 
 def test_missing_signature_repair_is_actionable_and_clears(monkeypatch):

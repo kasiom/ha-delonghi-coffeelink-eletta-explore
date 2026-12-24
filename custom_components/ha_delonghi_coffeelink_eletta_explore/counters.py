@@ -72,12 +72,12 @@ def service_parameter_integer(value: Any, key: str) -> int | None:
 
 
 def service_descale_progress(value: Any) -> int | None:
-    """Return an optional service-threshold ratio, not physical water litres."""
+    """Return the uncapped service-threshold ratio, not physical water litres."""
     quantity = service_parameter_integer(value, "last_4_water_calc_qty")
     threshold = service_parameter_integer(value, "last_4_calc_threshold")
     if quantity is None or threshold is None or threshold == 0:
         return None
-    return min(round(quantity / threshold * 100), 100)
+    return round(quantity / threshold * 100)
 
 
 def parse_total_water_volume_liters(val: Any) -> float | None:
@@ -102,9 +102,9 @@ def parse_percentage_value(val: Any) -> int | None:
 
 
 def parse_remaining_percentage(val: Any) -> int | None:
-    """Convert a consumed 0-100 percentage to the remaining percentage."""
-    consumed = parse_percentage_value(val)
-    if consumed is None:
+    """Return 100 minus non-negative d512 usage, including overdue values."""
+    consumed = parse_counter_value(val)
+    if consumed is None or consumed < 0:
         return None
     return 100 - consumed
 

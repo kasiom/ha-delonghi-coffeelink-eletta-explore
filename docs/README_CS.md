@@ -7,17 +7,18 @@ připojené přes Coffee Link a platformu Ayla IoT.
 
 | Položka | Stav |
 |---|---|
-| Aktuální vydání | 1.3.1 – automatické kontroly, veřejné CI a živé ověření v cílovém HA prošly |
+| Aktuální vydání | 1.3.2 – ověřená obnova statistik, skutečný alarm kávovaru a záporná zbývající procenta |
 | Fyzické ověření příkazů | 1.3.0-beta.6 – probuzení, Cold Brew Start/Stop a pohotovostní režim na ověřeném kávovaru Eletta prošly |
 | Ověřený kávovar | Eletta Explore ECAM450.65.G (`DL-striker-cb`, oblast EU) |
 | Home Assistant | 2026.8.2 nebo novější |
 | Jazyky | čeština a angličtina |
 | Vývojové testy | Izolované regresní testy vyžadují 100% pokrytí řádků i větví; CI ověřuje skutečný HA 2026.8.2 a 2026.10.4 |
-| Volitelná předběžná verze | 1.3.2-beta.4; alarm odvápnění vychází z bitu kávovaru, nikoli procentního odhadu; stabilní verzí zůstává 1.3.1 |
+| Předběžné verze | 1.3.2 nahrazuje beta.1–beta.4; beta.2 zůstává stažená |
+| Distribuce | vlastní repozitář HACS nebo ruční instalace z vydání na GitHubu; zařazení do výchozího katalogu se posuzuje |
 
 Význam čítačů, volitelnou servisní diagnostiku a archivaci původního přepočtu
-filtru při přechodu na beta.3 popisuje [dokumentace statistik](STATISTICS.md#česky).
-| Distribuce | vlastní repozitář HACS nebo ruční instalace z vydání na GitHubu; zařazení do výchozího katalogu se posuzuje |
+filtru popisuje [dokumentace statistik](STATISTICS.md#česky).
+Závěry přirozeného cyklu shrnuje [vyhodnocení odvápnění](DESCALING.md#česky).
 
 Profil PrimaDonna Soul zůstává v kódu pro zkoušky kompatibility, neprošel však
 stejným fyzickým ověřením a je označen jako experimentální.

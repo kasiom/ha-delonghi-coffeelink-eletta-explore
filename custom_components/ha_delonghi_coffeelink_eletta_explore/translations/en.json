@@ -146,8 +146,10 @@
       "water_filter_quantity": {
         "name": "Water volume through installed filter"
       },
-      "service_descale_progress": { "name": "Descale threshold usage" },
-      "service_descale_status": { "name": "Descale status code" },
+      "service_descale_progress": { "name": "Descale service ratio (d580)" },
+      "service_descale_status": { "name": "Descale service code (d580)" },
+      "service_descale_quantity": { "name": "Descale service value (d580)" },
+      "service_descale_threshold": { "name": "Descale service threshold (d580)" },
       "water_filter_quantity_legacy": { "name": "Filter water volume (legacy scale archive)" },
       "descale_status": {
         "name": "Descale status"

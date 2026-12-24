@@ -22,13 +22,13 @@ platform. It combines near-real-time cloud push with an automatic polling fallba
 
 | Item | Status |
 |---|---|
-| Current release | 1.3.1; automated validation, public CI and target-HA live acceptance passed |
+| Current release | 1.3.2; verified statistics, machine-reported descale alarm and signed remaining percentage |
 | Physical command acceptance | 1.3.0-beta.6; supervised Wake, Cold Brew Start/Stop and Standby passed on the verified Eletta |
 | Verified machine | Eletta Explore ECAM450.65.G (`DL-striker-cb`, EU region) |
 | Home Assistant | 2026.8.2 or newer |
 | Languages | English and Czech |
 | Development tests | Isolated regression tests require 100% line/branch coverage; real Home Assistant CI targets 2026.8.2 and 2026.10.4 |
-| Opt-in prerelease | 1.3.2-beta.4; descale alarm follows the machine bit, not a percentage estimate; latest stable remains 1.3.1 |
+| Beta series | 1.3.2 supersedes beta.1–beta.4; beta.2 remains withdrawn |
 | Distribution | HACS custom repository or manual installation from a GitHub release; default-catalog review is pending |
 
 The PrimaDonna Soul profile remains available for compatibility testing, but it
@@ -38,8 +38,9 @@ experimental. See [Compatibility and known limitations](docs/COMPATIBILITY.md).
 ## Features
 
 See [Statistics, counter meanings and upgrade notes](docs/STATISTICS.md) for
-model-specific totals, optional service diagnostics and the beta.3 filter-volume
-history archive. The Czech explanation is included in the same document.
+model-specific totals, optional service diagnostics and the filter-volume
+history archive. See also the [descale-cycle findings](docs/DESCALING.md).
+Both documents include Czech explanations.
 
 - UI-based account setup, reauthentication, reconfiguration and multi-device
   discovery.

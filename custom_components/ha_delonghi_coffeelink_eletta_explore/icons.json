@@ -40,6 +40,8 @@
       "descale_status": { "default": "mdi:water-pump" },
       "service_descale_progress": { "default": "mdi:water-percent" },
       "service_descale_status": { "default": "mdi:water-pump" },
+      "service_descale_quantity": { "default": "mdi:counter" },
+      "service_descale_threshold": { "default": "mdi:gauge" },
       "water_filter_quantity_legacy": { "default": "mdi:archive-outline" },
       "water_hardness": { "default": "mdi:water-percent" },
       "beverages_since_descale_warning": { "default": "mdi:counter" },

@@ -26,6 +26,7 @@ from .const import (
     DSS_RECONNECT_MAX_DELAY,
     DSS_RECONNECT_MIN_DELAY,
     DSS_STREAM_IDLE_TIMEOUT,
+    DSS_SUBSCRIPTION_REJECTED_RETRY_INTERVAL,
 )
 
 if TYPE_CHECKING:
@@ -202,6 +203,12 @@ class AylaDssManager:
                 raise
             except (AuthError, CloudError, TimeoutError, aiohttp.ClientError) as err:
                 self.last_error_type = type(err).__name__
+                http_status = getattr(err, "http_status", getattr(err, "status", None))
+                if phase == "subscription" and http_status in {400, 403, 404}:
+                    # The account or endpoint does not accept this optional
+                    # subscription. Keep normal polling active and recheck later,
+                    # without repeatedly authenticating against a denied endpoint.
+                    delay = max(delay, float(DSS_SUBSCRIPTION_REJECTED_RETRY_INTERVAL))
                 retry_after = getattr(err, "retry_after", 0)
                 if isinstance(retry_after, (int, float)) and retry_after > 0:
                     delay = max(delay, float(retry_after))
@@ -209,16 +216,19 @@ class AylaDssManager:
                 self._set_state("polling")
                 if self.reconnect_count == 1:
                     _LOGGER.warning(
-                        "Ayla DSS stream unavailable; using polling fallback (error_type=%s, phase=%s, http_status=%s)",
+                        "Ayla DSS stream unavailable; using polling fallback "
+                        "(error_type=%s, phase=%s, http_status=%s, retry_in=%.0fs)",
                         self.last_error_type,
                         phase,
-                        getattr(err, "http_status", getattr(err, "status", None)),
+                        http_status,
+                        delay,
                     )
                 else:
                     _LOGGER.debug(
-                        "Ayla DSS reconnect scheduled (error_type=%s, attempt=%d)",
+                        "Ayla DSS reconnect scheduled (error_type=%s, attempt=%d, retry_in=%.0fs)",
                         self.last_error_type,
                         self.reconnect_count,
+                        delay,
                     )
             except Exception as err:  # noqa: BLE001 - push must never break polling
                 self.last_error_type = type(err).__name__
