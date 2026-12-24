@@ -110,6 +110,7 @@ def test_home_assistant_helpers_remain_pinned_to_the_runtime_matrix() -> None:
         requirements = (ROOT / environment["requirements"]).read_text(encoding="utf-8").splitlines()
         helper_pins = [line for line in requirements if line.startswith("pytest-homeassistant-custom-component==")]
         assert helper_pins == [f"pytest-homeassistant-custom-component=={helper_versions[environment['ha_version']]}"]
+        assert "habluetooth==7.1.2" in requirements
 
     dependabot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
     pip_updates = [item for item in dependabot["updates"] if item["package-ecosystem"] == "pip"]

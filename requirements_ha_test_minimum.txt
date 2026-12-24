@@ -1,3 +1,5 @@
 # Minimum supported HA; typing is checked against the current runtime instead.
 # This helper installs HA 2026.8.2; update only together with the CI runtime matrix.
 pytest-homeassistant-custom-component==0.13.356
+# Keep the genuine runtime fixture compatible; do not mock away its startup.
+habluetooth==7.1.2
