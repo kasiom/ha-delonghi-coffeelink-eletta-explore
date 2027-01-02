@@ -22,6 +22,13 @@ updates:
           - version-update:semver-major
           - version-update:semver-minor
           - version-update:semver-patch
+      # Both pinned HA helpers require habluetooth.util.recover_adapter.
+      # Revisit this pin when updating the runtime matrix.
+      - dependency-name: habluetooth
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       test-dependencies:
         patterns:
