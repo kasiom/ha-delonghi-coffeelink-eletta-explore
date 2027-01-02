@@ -115,12 +115,11 @@ def test_home_assistant_helpers_remain_pinned_to_the_runtime_matrix() -> None:
     dependabot = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
     pip_updates = [item for item in dependabot["updates"] if item["package-ecosystem"] == "pip"]
     assert len(pip_updates) == 1
-    helper_rules = [
-        item for item in pip_updates[0]["ignore"] if item["dependency-name"] == "pytest-homeassistant-custom-component"
-    ]
-    assert len(helper_rules) == 1
-    assert set(helper_rules[0]["update-types"]) == {
-        "version-update:semver-major",
-        "version-update:semver-minor",
-        "version-update:semver-patch",
-    }
+    for dependency in ("pytest-homeassistant-custom-component", "habluetooth"):
+        rules = [item for item in pip_updates[0]["ignore"] if item["dependency-name"] == dependency]
+        assert len(rules) == 1
+        assert set(rules[0]["update-types"]) == {
+            "version-update:semver-major",
+            "version-update:semver-minor",
+            "version-update:semver-patch",
+        }
